@@ -1,178 +1,115 @@
-import { useState, useEffect, useRef } from 'react';
-import type { SceneId, Language } from './types';
-import { BackgroundCanvas } from './components/BackgroundCanvas';
-import { CustomCursor } from './components/CustomCursor';
-import { Navigation } from './components/Navigation';
-import { ChapterBar } from './components/ChapterBar';
-import { SceneInvitation } from './components/SceneInvitation';
-import { SceneBloom } from './components/SceneBloom';
-import { SceneGarden } from './components/SceneGarden';
-import { SceneLetter } from './components/SceneLetter';
-import { SceneSurprise } from './components/SceneSurprise';
-import { MusicCorner } from './components/MusicCorner';
-import { ParticleHeartModal } from './components/ParticleHeartModal';
-import { soundscape } from './utils/audio';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import type { ExperienceId, SceneId } from './types';
+import { useApp } from './app/context';
+import { useOverlays } from './app/overlayStore';
+import { Atmosphere } from './components/Atmosphere';
+import { ChapterDots, Header } from './components/Header';
+import { AboutDialog, MenuSheet } from './components/MenuSheet';
+import { Toast } from './components/Toast';
+import SceneInvitation from './components/scenes/SceneInvitation';
+
+// Everything after the first screen is split into its own chunk and loaded on demand.
+const SceneBloom = lazy(() => import('./components/scenes/SceneBloom'));
+const SceneGarden = lazy(() => import('./components/scenes/SceneGarden'));
+const SceneLetter = lazy(() => import('./components/scenes/SceneLetter'));
+const SceneFinale = lazy(() => import('./components/scenes/SceneFinale'));
+const MusicCorner = lazy(() => import('./components/experiences/MusicCorner'));
+const HeartsExperiment = lazy(() => import('./components/experiences/HeartsExperiment'));
+const BouquetStudio = lazy(() => import('./components/experiences/BouquetStudio'));
+const PetalJar = lazy(() => import('./components/experiences/PetalJar'));
+const Keepsake = lazy(() => import('./components/experiences/Keepsake'));
+
+type Panel = ExperienceId | 'keepsake' | null;
+
+function Loading() {
+  return (
+    <div className="scene" aria-busy="true">
+      <span className="loader" />
+    </div>
+  );
+}
 
 export function App() {
-  const [currentScene, setCurrentScene] = useState<SceneId>(1);
-  const [language, setLanguage] = useState<Language>('en');
-  const [soundEnabled, setSoundEnabled] = useState(false);
-  const [showMusicCorner, setShowMusicCorner] = useState(false);
-  const [showParticleHeart, setShowParticleHeart] = useState(false);
-  const petalBurstFnRef = useRef<(() => void) | null>(null);
+  const { t, isAr, mood, setLang, toggleSound } = useApp();
+  const [scene, setScene] = useState<SceneId>(1);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const [panel, setPanel] = useState<Panel>(null);
+  const stageRef = useRef<HTMLElement>(null);
+  const overlays = useOverlays();
+  const covered = overlays.length > 0;
+  const opaque = overlays.some((o) => o.opaque);
 
-  // Keyboard navigation & Shortcuts
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement).tagName)) return;
-
-      if (e.key === 'ArrowRight' || e.key === ' ') {
-        e.preventDefault();
-        setCurrentScene((prev) => (prev < 5 ? ((prev + 1) as SceneId) : prev));
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        setCurrentScene((prev) => (prev > 1 ? ((prev - 1) as SceneId) : prev));
-      } else if (e.key.toLowerCase() === 'm') {
-        handleToggleSound();
-      } else if (e.key.toLowerCase() === 'l') {
-        setLanguage((prev) => (prev === 'en' ? 'ar' : 'en'));
-      } else if (e.key.toLowerCase() === 'u') {
-        setShowMusicCorner((prev) => !prev);
-      } else if (e.key.toLowerCase() === 'h') {
-        setShowParticleHeart((prev) => !prev);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+  const go = useCallback((s: SceneId) => {
+    setMenuOpen(false);
+    setScene(s);
+    stageRef.current?.scrollTo({ top: 0 });
   }, []);
 
-  const handleToggleSound = async () => {
-    const active = await soundscape.toggleSound();
-    setSoundEnabled(active);
-  };
+  const openPanel = useCallback((p: Panel) => {
+    setMenuOpen(false);
+    setAboutOpen(false);
+    setPanel(p);
+  }, []);
 
-  const handleTriggerBreeze = () => {
-    if (petalBurstFnRef.current) {
-      petalBurstFnRef.current();
-    }
-  };
+  // Keyboard shortcuts: only while the main scene is interactive (never inside an overlay or a form control)
+  useEffect(() => {
+    if (covered) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const el = e.target as HTMLElement;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.isContentEditable) return;
+      const next = isAr ? 'ArrowLeft' : 'ArrowRight';
+      const prev = isAr ? 'ArrowRight' : 'ArrowLeft';
+      if (e.key === next) setScene((s) => (s < 5 ? ((s + 1) as SceneId) : s));
+      else if (e.key === prev) setScene((s) => (s > 1 ? ((s - 1) as SceneId) : s));
+      else if (e.key === 'm' || e.key === 'M') toggleSound();
+      else if (e.key === 'l' || e.key === 'L') setLang(isAr ? 'en' : 'ar');
+      else if (e.key === 'u' || e.key === 'U') setPanel('music');
+      else if (e.key === 'h' || e.key === 'H') setPanel('hearts');
+      else if (e.key === 'b' || e.key === 'B') setPanel('bouquet');
+      else if (e.key === 'p' || e.key === 'P') setPanel('petals');
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [covered, isAr, setLang, toggleSound]);
 
   return (
-    <div
-      dir={language === 'ar' ? 'rtl' : 'ltr'}
-      className={`relative min-h-screen w-full bg-near-black text-warm-ivory overflow-x-hidden select-none font-sans ${
-        language === 'ar' ? 'font-amiri' : ''
-      }`}
-    >
-      {/* Background Interactive Ambient Canvas with Falling Petals and Dust */}
-      <BackgroundCanvas
-        intensity={currentScene === 5 ? 1.4 : 1.0}
-        onPetalBurstTrigger={(fn) => {
-          petalBurstFnRef.current = fn;
-        }}
-      />
+    <>
+      <a className="skip-link" href="#main">{t.skip}</a>
+      <Atmosphere mood={mood} paused={opaque} boost={scene === 5 ? 1.4 : 1} />
 
-      {/* Luxury Custom Cursor (desktop only) */}
-      <CustomCursor />
+      {/* While any overlay is open the whole shell is inert: no focus, no taps, no scrolling, no leakage. */}
+      <div className="shell" inert={covered}>
+        <Header scene={scene} onScene={go} onMenu={() => setMenuOpen(true)} onExperience={openPanel} onAbout={() => setAboutOpen(true)} />
+        <main id="main" ref={stageRef} className="stage" tabIndex={-1}>
+          <Suspense fallback={<Loading />}>
+            <div key={scene} className="scene-host">
+              {scene === 1 && <SceneInvitation onEnter={() => go(2)} />}
+              {scene === 2 && <SceneBloom onNext={() => go(3)} />}
+              {scene === 3 && <SceneGarden onNext={() => go(4)} />}
+              {scene === 4 && <SceneLetter onNext={() => go(5)} onMusic={() => openPanel('music')} />}
+              {scene === 5 && <SceneFinale onKeepsake={() => openPanel('keepsake')} onBouquet={() => openPanel('bouquet')} onReplay={() => go(1)} />}
+            </div>
+          </Suspense>
+        </main>
+        <ChapterDots scene={scene} onScene={go} />
+      </div>
 
-      {/* Top Header Navigation */}
-      <Navigation
-        currentScene={currentScene}
-        language={language}
-        onLanguageChange={setLanguage}
-        onTriggerBreeze={handleTriggerBreeze}
-        soundEnabled={soundEnabled}
-        onToggleSound={handleToggleSound}
-        onOpenMusicCorner={() => {
-          setShowParticleHeart(false);
-          setShowMusicCorner(true);
-        }}
-        onCloseMusicCorner={() => setShowMusicCorner(false)}
-        isMusicCornerOpen={showMusicCorner}
-        onOpenParticleHeart={() => {
-          setShowMusicCorner(false);
-          setShowParticleHeart(true);
-        }}
-        onCloseParticleHeart={() => setShowParticleHeart(false)}
-        isParticleHeartOpen={showParticleHeart}
-        onSceneChange={(scene) => {
-          setShowMusicCorner(false);
-          setShowParticleHeart(false);
-          setCurrentScene(scene);
-        }}
-      />
-
-      {/* Main Experience Stage with Transition Animations (Completely hidden when Music Corner or Particle Heart is open) */}
-      <main
-        aria-hidden={showMusicCorner || showParticleHeart}
-        className={`${
-          showMusicCorner ? 'hidden' : 'relative z-10 w-full min-h-screen flex flex-col items-center justify-start sm:justify-center'
-        }`}
-      >
-        {currentScene === 1 && (
-          <SceneInvitation
-            language={language}
-            onEnter={() => setCurrentScene(2)}
-          />
-        )}
-
-        {currentScene === 2 && (
-          <SceneBloom
-            language={language}
-            onContinue={() => setCurrentScene(3)}
-          />
-        )}
-
-        {currentScene === 3 && (
-          <SceneGarden
-            language={language}
-            onProceedToLetter={() => setCurrentScene(4)}
-            onTriggerBreeze={handleTriggerBreeze}
-          />
-        )}
-
-        {currentScene === 4 && (
-          <SceneLetter
-            language={language}
-            onProceedToSurprise={() => setCurrentScene(5)}
-            onOpenMusicCorner={() => setShowMusicCorner(true)}
-          />
-        )}
-
-        {currentScene === 5 && (
-          <SceneSurprise
-            language={language}
-            onReplay={() => setCurrentScene(1)}
-          />
-        )}
-      </main>
-
-      {/* Sama's Music Corner Modal (Lazy Loaded, 100% Isolated Full-Screen Surface) */}
-      {showMusicCorner && (
-        <MusicCorner
-          language={language}
-          onClose={() => setShowMusicCorner(false)}
-        />
+      {menuOpen && (
+        <MenuSheet scene={scene} onScene={go} onExperience={openPanel} onAbout={() => { setMenuOpen(false); setAboutOpen(true); }} onClose={() => setMenuOpen(false)} />
       )}
+      {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
 
-      {/* Interactive Nested Particle Heart Experience (Lazy Loaded, Unmounted when closed) */}
-      {showParticleHeart && (
-        <ParticleHeartModal
-          language={language}
-          onClose={() => setShowParticleHeart(false)}
-        />
-      )}
-
-      {/* Bottom Chapter Progress Bar (Hidden when Music Corner or Particle Heart is active) */}
-      {!showMusicCorner && (
-        <ChapterBar
-          currentScene={currentScene}
-          onSceneChange={setCurrentScene}
-          language={language}
-        />
-      )}
-    </div>
+      <Suspense fallback={null}>
+        {panel === 'music' && <MusicCorner onClose={() => setPanel(null)} />}
+        {panel === 'hearts' && <HeartsExperiment onClose={() => setPanel(null)} />}
+        {panel === 'bouquet' && <BouquetStudio onClose={() => setPanel(null)} />}
+        {panel === 'petals' && <PetalJar onClose={() => setPanel(null)} />}
+        {panel === 'keepsake' && <Keepsake onClose={() => setPanel(null)} />}
+      </Suspense>
+      <Toast />
+    </>
   );
 }
 

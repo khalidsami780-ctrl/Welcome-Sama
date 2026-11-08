@@ -1,0 +1,72 @@
+/* THE RED ROOM: design tokens.
+   Palette: deep burgundy, near-black, rich crimson, muted gold, soft ivory. */
+:root {
+  --ink: #0b0507;
+  --ink-2: #14080c;
+  --ink-3: #1d0c12;
+  --wine: #2a0711;
+  --burgundy: #4a0b1b;
+  --crimson: #a41632;
+  --rose: #d62845;
+  --gold: #b99a68;
+  --gold-hi: #dcc496;
+  --ivory: #f4e9df;
+  --ivory-dim: rgb(244 233 223 / 0.74);
+  --ivory-faint: rgb(244 233 223 / 0.5);
+  --line: rgb(185 154 104 / 0.26);
+  --line-strong: rgb(185 154 104 / 0.55);
+  --paper: #f4e9df;
+  --paper-ink: #2a0711;
+
+  /* mood-driven (see [data-mood] below) */
+  --glow: rgb(214 40 69 / 0.26);
+  --bg-a: #2a0711;
+  --bg-b: #14080c;
+
+  --font-display: 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
+  --font-ui: 'Jost', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-ar: 'Cairo Variable', 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  --font-hand: 'Aref Ruqaa', 'Cairo Variable', serif;
+  --font-title: var(--font-display);
+  --font-body: var(--font-ui);
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-1: 160ms;
+  --dur-2: 320ms;
+  --dur-3: 640ms;
+
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+
+  --header-h: 60px;
+  --dots-h: 48px;
+  --gutter: clamp(16px, 5vw, 32px);
+  --radius: 18px;
+  --touch: 44px;
+
+  --z-atmos: 0;
+  --z-shell: 1;
+  --z-overlay: 50;
+  --z-sheet: 60;
+  --z-toast: 90;
+}
+
+[data-mood='golden'] {
+  --glow: rgb(220 160 80 / 0.24);
+  --bg-a: #2b1209;
+  --bg-b: #130806;
+}
+
+[data-mood='midnight'] {
+  --glow: rgb(150 90 130 / 0.18);
+  --bg-a: #12060d;
+  --bg-b: #060304;
+}
+
+html[lang='ar'] {
+  --font-title: var(--font-hand);
+  --font-body: var(--font-ar);
+}

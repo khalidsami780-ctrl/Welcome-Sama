@@ -6,16 +6,21 @@ import { fmt } from '../../i18n/copy';
 import { triggerBreeze } from '../../app/bus';
 import { soundscape } from '../../utils/audio';
 import { Rose } from '../Rose';
-import { BouquetIcon, DownloadIcon, RestartIcon } from '../Icons';
+import { ArrowIcon, BouquetIcon, DownloadIcon, RestartIcon } from '../Icons';
 
 /** Star positions inside a 360 x 420 sky, one per rose (the seventh sits on top). */
 const STARS: [number, number][] = [[180, 78], [72, 132], [288, 132], [60, 282], [300, 286], [180, 374]];
 const SEVENTH_POS: [number, number] = [180, 28];
 const LOOP = [1, 0, 2, 4, 5, 3, 1];
 
-interface Props { onKeepsake: () => void; onBouquet: () => void; onReplay: () => void }
+interface Props {
+  onKeepsake: () => void;
+  onBouquet: () => void;
+  onReplay: () => void;
+  onNext: () => void;
+}
 
-export default function SceneFinale({ onKeepsake, onBouquet, onReplay }: Props) {
+export default function SceneFinale({ onKeepsake, onBouquet, onReplay, onNext }: Props) {
   const { t, isAr, found } = useApp();
   const [active, setActive] = useState<number | 'seventh' | null>(null);
   const hasSeventh = found.has('seventh');
@@ -66,7 +71,13 @@ export default function SceneFinale({ onKeepsake, onBouquet, onReplay }: Props) 
           </button>
         ))}
         {hasSeventh && (
-          <button className="star gold" style={pos(SEVENTH_POS)} aria-label={fmt(t.starAria, { name: isAr ? SEVENTH.nameAr : SEVENTH.nameEn })} aria-pressed={active === 'seventh'} onClick={() => pick('seventh')}>
+          <button
+            className="star gold"
+            style={pos(SEVENTH_POS)}
+            aria-label={fmt(t.starAria, { name: isAr ? SEVENTH.nameAr : SEVENTH.nameEn })}
+            aria-pressed={active === 'seventh'}
+            onClick={() => pick('seventh')}
+          >
             <i />
           </button>
         )}
@@ -79,8 +90,9 @@ export default function SceneFinale({ onKeepsake, onBouquet, onReplay }: Props) 
       </div>
 
       <div className="row-actions">
-        <button className="btn" onClick={onKeepsake}><DownloadIcon size={18} />{t.finKeepsake}</button>
-        <button className="btn btn-ghost" onClick={onBouquet}><BouquetIcon size={18} />{t.finBouquet}</button>
+        <button className="btn" onClick={onNext}>{t.finNext}<ArrowIcon size={16} className="i-flip" /></button>
+        <button className="btn btn-ghost btn-sm" onClick={onKeepsake}><DownloadIcon size={16} />{t.finKeepsake}</button>
+        <button className="btn btn-ghost btn-sm" onClick={onBouquet}><BouquetIcon size={16} />{t.finBouquet}</button>
       </div>
       <button className="text-btn" onClick={onReplay}><RestartIcon size={16} />{t.finReplay}</button>
     </section>

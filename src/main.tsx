@@ -17,6 +17,8 @@ import './styles/base.css';
 import './styles/shell.css';
 import './styles/scenes.css';
 import './styles/experiences.css';
+import './styles/chapter2.css';
+import './styles/samaMood.css';
 
 import { AppProvider } from './app/AppProvider';
 import App from './App';

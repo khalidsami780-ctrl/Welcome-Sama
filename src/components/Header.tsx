@@ -1,10 +1,11 @@
-import { useRef } from 'react';
+import { Fragment, useRef } from 'react';
 import type { ExperienceId, Mood, SceneId } from '../types';
+import { FIRST_CHAPTER_TWO_SCENE, ROMAN, SCENE_IDS } from '../story/chapters';
 import { useApp } from '../app/context';
 import { triggerBreeze } from '../app/bus';
 import { soundscape } from '../utils/audio';
 import {
-  BouquetIcon, BreezeIcon, RoseIcon, CodeIcon, GlobeIcon, InfoIcon, MenuIcon, MusicIcon, MuteIcon, SoundIcon,
+  BouquetIcon, BreezeIcon, RoseIcon, CodeIcon, GlobeIcon, HeadphonesIcon, InfoIcon, MenuIcon, MusicIcon, MuteIcon, SoundIcon,
 } from './Icons';
 
 interface HeaderProps {
@@ -16,8 +17,7 @@ interface HeaderProps {
 }
 
 const MOODS: Mood[] = ['velvet', 'golden', 'midnight'];
-const SCENES: SceneId[] = [1, 2, 3, 4, 5];
-const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+const SCENES = SCENE_IDS;
 
 export function BrandMark() {
   return (
@@ -51,23 +51,29 @@ export function Header({ scene, onScene, onMenu, onExperience, onAbout }: Header
         <span className="brand-text">{t.brand}</span>
       </button>
 
-      {/* Desktop / tablet navigation (>= 900px) */}
+      {/* Desktop / tablet navigation (>= 960px) */}
       <nav className="hdr-chapters" aria-label={t.mainNav}>
         {SCENES.map((s) => (
-          <button
-            key={s}
-            className="chap"
-            aria-current={scene === s ? 'step' : undefined}
-            onClick={() => onScene(s)}
-            title={sceneTitle(s)}
-          >
-            <span className="chap-no">{ROMAN[s - 1]}</span>
-            <span className="chap-name">{sceneTitle(s)}</span>
-          </button>
+          <Fragment key={s}>
+            {s === FIRST_CHAPTER_TWO_SCENE && <span className="chap-sep" aria-hidden="true" />}
+            <button
+              className="chap"
+              aria-current={scene === s ? 'step' : undefined}
+              onClick={() => onScene(s)}
+              title={sceneTitle(s)}
+            >
+              <span className="chap-no">{ROMAN[s - 1]}</span>
+              <span className="chap-name">{sceneTitle(s)}</span>
+            </button>
+          </Fragment>
         ))}
       </nav>
 
       <div className="hdr-tools">
+        <button className="tool tool-sama" onClick={() => onExperience('samaMood')} title={t.xSamaMood} aria-label={t.xSamaMood}>
+          <HeadphonesIcon size={18} />
+          <span className="tool-name">{t.xSamaMood}</span>
+        </button>
         <button className="tool" onClick={() => onExperience('music')} title={t.xMusic} aria-label={t.xMusic}>
           <MusicIcon size={18} />
           <span className="tool-name">{t.xMusic}</span>
@@ -110,7 +116,7 @@ export function Header({ scene, onScene, onMenu, onExperience, onAbout }: Header
         </button>
       </div>
 
-      {/* Phone navigation (< 900px): identity, a sound control only while sound is on, one menu button */}
+      {/* Phone navigation (< 960px): identity, a sound control only while sound is on, one menu button */}
       <div className="hdr-mobile">
         {soundOn && (
           <button className="icon-btn" onClick={toggleSound} aria-pressed="true" aria-label={`${t.sound}: ${t.soundOn}`}>
@@ -133,6 +139,7 @@ export function ChapterDots({ scene, onScene }: { scene: SceneId; onScene: (s: S
         <button
           key={s}
           className="dot"
+          data-chapter={s >= FIRST_CHAPTER_TWO_SCENE ? 2 : 1}
           aria-current={scene === s ? 'step' : undefined}
           aria-label={`${ROMAN[s - 1]}. ${t[`s${s}` as 's1']}`}
           onClick={() => onScene(s)}
@@ -143,4 +150,3 @@ export function ChapterDots({ scene, onScene }: { scene: SceneId; onScene: (s: S
     </nav>
   );
 }
-

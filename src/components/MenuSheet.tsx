@@ -1,13 +1,16 @@
-import { useRef } from 'react';
+import { Fragment, useRef } from 'react';
 import type { ReactNode } from 'react';
 import type { ExperienceId, Mood, SceneId } from '../types';
 import { DISCOVERY_IDS, useApp } from '../app/context';
 import { fmt } from '../i18n/copy';
+import { FIRST_CHAPTER_TWO_SCENE, ROMAN, SCENE_IDS } from '../story/chapters';
+import { STORY } from '../story/story.config';
+import { formatDm } from '../story/dates';
 import { triggerBreeze } from '../app/bus';
 import { soundscape } from '../utils/audio';
 import { Overlay } from './Overlay';
 import {
-  BouquetIcon, BreezeIcon, RoseIcon, CheckIcon, CloseIcon, CodeIcon, GlobeIcon, InfoIcon, MusicIcon, MuteIcon, SoundIcon,
+  BouquetIcon, BreezeIcon, RoseIcon, CheckIcon, CloseIcon, CodeIcon, GlobeIcon, HeadphonesIcon, InfoIcon, MusicIcon, MuteIcon, SoundIcon,
 } from './Icons';
 import { BrandMark } from './Header';
 
@@ -19,7 +22,6 @@ interface MenuSheetProps {
   onClose: () => void;
 }
 
-const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 const MOODS: Mood[] = ['velvet', 'golden', 'midnight'];
 
 export function MenuSheet({ scene, onScene, onExperience, onAbout, onClose }: MenuSheetProps) {
@@ -28,6 +30,7 @@ export function MenuSheet({ scene, onScene, onExperience, onAbout, onClose }: Me
   const moodName: Record<Mood, string> = { velvet: t.moodVelvet, golden: t.moodGolden, midnight: t.moodMidnight };
 
   const extras: { id: ExperienceId; icon: ReactNode; name: string; desc: string }[] = [
+    { id: 'samaMood', icon: <HeadphonesIcon size={22} />, name: t.xSamaMood, desc: t.xSamaMoodDesc },
     { id: 'music', icon: <MusicIcon size={22} />, name: t.xMusic, desc: t.xMusicDesc },
     { id: 'bouquet', icon: <BouquetIcon size={22} />, name: t.xBouquet, desc: t.xBouquetDesc },
     { id: 'petals', icon: <RoseIcon size={22} />, name: t.xPetals, desc: t.xPetalsDesc },
@@ -49,14 +52,19 @@ export function MenuSheet({ scene, onScene, onExperience, onAbout, onClose }: Me
           <section aria-labelledby="sh-ch">
             <h3 id="sh-ch" className="sheet-h">{t.chapters}</h3>
             <ul className="rows">
-              {([1, 2, 3, 4, 5] as SceneId[]).map((s) => (
-                <li key={s}>
-                  <button className="row" aria-current={scene === s ? 'step' : undefined} onClick={() => onScene(s)}>
-                    <span className="row-no">{ROMAN[s - 1]}</span>
-                    <span className="row-main">{t[`s${s}` as 's1']}</span>
-                    {scene === s && <CheckIcon size={18} className="row-check" />}
-                  </button>
-                </li>
+              {SCENE_IDS.map((s) => (
+                <Fragment key={s}>
+                  {(s === 1 || s === FIRST_CHAPTER_TWO_SCENE) && (
+                    <li className="row-group" role="presentation">{s === 1 ? t.chapter1 : t.chapter2}</li>
+                  )}
+                  <li>
+                    <button className="row" aria-current={scene === s ? 'step' : undefined} onClick={() => onScene(s)}>
+                      <span className="row-no">{ROMAN[s - 1]}</span>
+                      <span className="row-main">{t[`s${s}` as 's1']}</span>
+                      {scene === s && <CheckIcon size={18} className="row-check" />}
+                    </button>
+                  </li>
+                </Fragment>
               ))}
             </ul>
           </section>
@@ -146,7 +154,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
       <div className="card about">
         <BrandMark />
         <h2 className="title sm">{t.about}</h2>
-        <p className="lead">{t.aboutText}</p>
+        <p className="lead">{fmt(t.aboutText, { d: formatDm(STORY.firstVersion) })}</p>
         <button ref={ref} className="btn btn-ghost btn-sm" onClick={onClose}>{t.close}</button>
       </div>
     </Overlay>

@@ -54,22 +54,25 @@ export default function SceneLetter({ onNext, onMusic }: { onNext: () => void; o
           <p className="foot muted">{t.sealHint}</p>
         </div>
       ) : (
-        <article ref={letterRef} className="paper" tabIndex={-1} aria-label={t.letterTitle}>
-          <p className="paper-hello reveal" style={{ '--i': 0 } as CSSProperties}>{t.dear}</p>
-          <p className="reveal" style={{ '--i': 1 } as CSSProperties}>{t.p1}</p>
-          <p className="reveal" style={{ '--i': 2 } as CSSProperties}>{t.p2}</p>
-          <div className="joke reveal" style={{ '--i': 3 } as CSSProperties}>
-            <p>
-              {t.jokeA}
-              <button className={`sayed ${sayed ? 'fixed' : ''}`} onClick={fixSayed} aria-pressed={sayed}>
-                {sayed ? t.jokeFixed : t.jokeWord}
-              </button>
-              {t.jokeB}
-            </p>
-            <p className="joke-tail">{t.jokeTail}</p>
-          </div>
-          <p className="paper-sign reveal" style={{ '--i': 4 } as CSSProperties}>{t.sign}</p>
-        </article>
+        <>
+          <article ref={letterRef} className="paper" tabIndex={-1} aria-label={t.letterTitle}>
+            <p className="paper-hello reveal" style={{ '--i': 0 } as CSSProperties}>{t.dear}</p>
+            <p className="reveal" style={{ '--i': 1 } as CSSProperties}>{t.p1}</p>
+            <p className="reveal" style={{ '--i': 2 } as CSSProperties}>{t.p2}</p>
+            <div className="joke reveal" style={{ '--i': 3 } as CSSProperties}>
+              <p>
+                {t.jokeA}
+                <button className={`sayed ${sayed ? 'fixed' : ''}`} onClick={fixSayed} aria-pressed={sayed}>
+                  {sayed ? t.jokeFixed : t.jokeWord}
+                </button>
+                {t.jokeB}
+              </p>
+              <p className="joke-tail">{t.jokeTail}</p>
+            </div>
+            <p className="paper-sign reveal" style={{ '--i': 4 } as CSSProperties}>{t.sign}</p>
+          </article>
+          <p className="muted foot paper-note reveal" style={{ '--i': 5 } as CSSProperties}>{t.letterNote}</p>
+        </>
       )}
 
       {state === 'open' && (

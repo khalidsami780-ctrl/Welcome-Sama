@@ -7,13 +7,18 @@ import { ChapterDots, Header } from './components/Header';
 import { AboutDialog, MenuSheet } from './components/MenuSheet';
 import { Toast } from './components/Toast';
 import SceneInvitation from './components/scenes/SceneInvitation';
+import { LAST_SCENE, chapterOf } from './story/chapters';
 
 // Everything after the first screen is split into its own chunk and loaded on demand.
 const SceneBloom = lazy(() => import('./components/scenes/SceneBloom'));
 const SceneGarden = lazy(() => import('./components/scenes/SceneGarden'));
 const SceneLetter = lazy(() => import('./components/scenes/SceneLetter'));
 const SceneFinale = lazy(() => import('./components/scenes/SceneFinale'));
+const SceneDate = lazy(() => import('./components/scenes/SceneDate'));
+const SceneNext = lazy(() => import('./components/scenes/SceneNext'));
+const ChapterGate = lazy(() => import('./components/ChapterGate').then((m) => ({ default: m.ChapterGate })));
 const MusicCorner = lazy(() => import('./components/experiences/MusicCorner'));
+const SamaMood = lazy(() => import('./components/experiences/SamaMood'));
 const HeartsExperiment = lazy(() => import('./components/experiences/HeartsExperiment'));
 const BouquetStudio = lazy(() => import('./components/experiences/BouquetStudio'));
 const PetalJar = lazy(() => import('./components/experiences/PetalJar'));
@@ -34,6 +39,7 @@ export function App() {
   const [scene, setScene] = useState<SceneId>(1);
   const [menuOpen, setMenuOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [gate, setGate] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
   const stageRef = useRef<HTMLElement>(null);
   const overlays = useOverlays();
@@ -45,6 +51,16 @@ export function App() {
     setScene(s);
     stageRef.current?.scrollTo({ top: 0 });
   }, []);
+
+  const finishGate = useCallback(() => {
+    setGate(false);
+    go(6);
+  }, [go]);
+
+  // Chapter Two gets its own lighting (see styles/chapter2.css)
+  useEffect(() => {
+    document.documentElement.dataset.chapter = String(chapterOf(scene));
+  }, [scene]);
 
   const openPanel = useCallback((p: Panel) => {
     setMenuOpen(false);
@@ -61,11 +77,12 @@ export function App() {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.isContentEditable) return;
       const next = isAr ? 'ArrowLeft' : 'ArrowRight';
       const prev = isAr ? 'ArrowRight' : 'ArrowLeft';
-      if (e.key === next) setScene((s) => (s < 5 ? ((s + 1) as SceneId) : s));
+      if (e.key === next) setScene((s) => (s < LAST_SCENE ? ((s + 1) as SceneId) : s));
       else if (e.key === prev) setScene((s) => (s > 1 ? ((s - 1) as SceneId) : s));
       else if (e.key === 'm' || e.key === 'M') toggleSound();
       else if (e.key === 'l' || e.key === 'L') setLang(isAr ? 'en' : 'ar');
       else if (e.key === 'u' || e.key === 'U') setPanel('music');
+      else if (e.key === 's' || e.key === 'S') setPanel('samaMood');
       else if (e.key === 'h' || e.key === 'H') setPanel('hearts');
       else if (e.key === 'b' || e.key === 'B') setPanel('bouquet');
       else if (e.key === 'p' || e.key === 'P') setPanel('petals');
@@ -77,7 +94,7 @@ export function App() {
   return (
     <>
       <a className="skip-link" href="#main">{t.skip}</a>
-      <Atmosphere mood={mood} paused={opaque} boost={scene === 5 ? 1.4 : 1} />
+      <Atmosphere mood={mood} paused={opaque} boost={scene === 5 ? 1.4 : scene >= 6 ? 0.7 : 1} />
 
       {/* While any overlay is open the whole shell is inert: no focus, no taps, no scrolling, no leakage. */}
       <div className="shell" inert={covered}>
@@ -89,7 +106,9 @@ export function App() {
               {scene === 2 && <SceneBloom onNext={() => go(3)} />}
               {scene === 3 && <SceneGarden onNext={() => go(4)} />}
               {scene === 4 && <SceneLetter onNext={() => go(5)} onMusic={() => openPanel('music')} />}
-              {scene === 5 && <SceneFinale onKeepsake={() => openPanel('keepsake')} onBouquet={() => openPanel('bouquet')} onReplay={() => go(1)} />}
+              {scene === 5 && <SceneFinale onKeepsake={() => openPanel('keepsake')} onBouquet={() => openPanel('bouquet')} onReplay={() => go(1)} onNext={() => setGate(true)} />}
+              {scene === 6 && <SceneDate onNext={() => go(7)} />}
+              {scene === 7 && <SceneNext onReplay={() => go(1)} onSamaMood={() => openPanel('samaMood')} />}
             </div>
           </Suspense>
         </main>
@@ -99,9 +118,15 @@ export function App() {
       {menuOpen && (
         <MenuSheet scene={scene} onScene={go} onExperience={openPanel} onAbout={() => { setMenuOpen(false); setAboutOpen(true); }} onClose={() => setMenuOpen(false)} />
       )}
+      {gate && (
+        <Suspense fallback={null}>
+          <ChapterGate onDone={finishGate} />
+        </Suspense>
+      )}
       {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
 
       <Suspense fallback={null}>
+        {panel === 'samaMood' && <SamaMood onClose={() => setPanel(null)} />}
         {panel === 'music' && <MusicCorner onClose={() => setPanel(null)} />}
         {panel === 'hearts' && <HeartsExperiment onClose={() => setPanel(null)} />}
         {panel === 'bouquet' && <BouquetStudio onClose={() => setPanel(null)} />}

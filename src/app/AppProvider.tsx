@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { DiscoveryId, Language, Mood } from '../types';
 import { getCopy } from '../i18n/copy';
 import { soundscape } from '../utils/audio';
+import { onStopAmbient } from './bus';
 import { AppContext, DISCOVERY_IDS } from './context';
 import type { AppState } from './context';
 import { readStore, writeStore } from './storage';
@@ -50,6 +51,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.mood = mood;
   }, [mood]);
+
+  useEffect(() => {
+    return onStopAmbient(() => {
+      soundscape.muteAmbient();
+      setSoundOn(false);
+    });
+  }, []);
 
   const setLang = useCallback((l: Language) => {
     setLangState(l);

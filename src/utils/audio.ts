@@ -97,6 +97,14 @@ class BotanicalSoundscape {
     return this.isMuted;
   }
 
+  public muteAmbient() {
+    this.isMuted = true;
+    if (!this.ctx || !this.masterGain) return;
+    const now = this.ctx.currentTime;
+    this.masterGain.gain.cancelScheduledValues(now);
+    this.masterGain.gain.linearRampToValueAtTime(0, now + 0.35);
+  }
+
   // Play a delicate, crystalline celestial note (bell/glass harp tone)
   public playRoseChime(index = 0) {
     if (this.isMuted || !this.ctx || !this.masterGain) return;

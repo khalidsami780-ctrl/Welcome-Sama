@@ -60,6 +60,18 @@ export const PauseIcon = make(
   </>,
   true,
 );
+export const PrevIcon = make(
+  <>
+    <path d="M6 5v14" />
+    <path d="M18 6l-8 6 8 6V6z" fill="currentColor" stroke="none" />
+  </>,
+);
+export const NextIcon = make(
+  <>
+    <path d="M18 5v14" />
+    <path d="M6 6l8 6-8 6V6z" fill="currentColor" stroke="none" />
+  </>,
+);
 export const RestartIcon = make(<path d="M4 12a8 8 0 108-8H8M8 1l-4 3 4 3" />);
 export const DownloadIcon = make(<path d="M12 4v11M7 11l5 5 5-5M5 20h14" />);
 export const CheckIcon = make(<path d="M5 12.5l4.5 4.5L19 7.5" />);
@@ -105,5 +117,12 @@ export const SpotifyIcon = make(
   <>
     <circle cx="12" cy="12" r="9" />
     <path d="M7 9.5c3.5-1 7.5-.7 10.5 1M7.5 12.5c3-.8 6-.5 8.5 1M8 15.3c2.4-.6 4.7-.4 6.7.7" />
+  </>,
+);
+export const HeadphonesIcon = make(
+  <>
+    <path d="M4 13a8 8 0 0116 0" />
+    <rect x="3" y="13" width="3.5" height="6" rx="1.5" />
+    <rect x="17.5" y="13" width="3.5" height="6" rx="1.5" />
   </>,
 );

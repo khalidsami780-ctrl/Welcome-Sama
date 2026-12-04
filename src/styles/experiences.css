@@ -247,7 +247,7 @@
 
 /* ---------- The room's own single-track player (daily song) ---------- */
 .tp {
-  display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 10px 14px;
+  display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px; padding: 10px 14px;
   border-radius: 16px; background: rgb(11 5 7 / 0.5);
   box-shadow: inset 0 0 0 1px var(--line), 0 18px 40px -30px rgb(0 0 0 / 0.9);
 }
@@ -263,6 +263,7 @@
   width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgb(11 5 7 / 0.3);
   border-top-color: var(--ink); animation: spin 0.9s linear infinite;
 }
-.tp-track { flex: 1; min-width: 0; }
+/* The scrubber reads left to right like every other player she knows. */
+.tp-track { flex: 1; min-width: 0; direction: ltr; }
 .tp-times { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--ivory-faint); font-variant-numeric: tabular-nums; margin-top: -6px; }
 .tp-err { margin: 0; font-size: 0.78rem; color: #f0a0a8; }

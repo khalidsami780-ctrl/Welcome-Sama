@@ -121,11 +121,11 @@ body::after {
 .arch::after {
   content: '';
   position: absolute;
-  inset: -12% -34% 26%;
+  inset: -18% -30% auto;
+  height: 62%;
   pointer-events: none;
-  background: linear-gradient(180deg, rgb(244 233 223 / 0.07), transparent 72%);
-  clip-path: polygon(40% 0, 60% 0, 92% 100%, 8% 100%);
-  mix-blend-mode: screen;
+  background: radial-gradient(58% 74% at 50% 100%, rgb(244 233 223 / 0.07), transparent 72%);
+  filter: blur(6px);
 }
 .arch-rose .rose { filter: drop-shadow(0 14px 34px rgb(0 0 0 / 0.55)); }
 

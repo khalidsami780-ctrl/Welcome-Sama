@@ -46,6 +46,8 @@ export default function SceneNext({ onReplay, onSamaMood, onDaily }: SceneNextPr
   const [kind, setKind] = useState<Kind>('place');
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  // How long she has been in the room, counted from the moment the page opened.
+  const [stay] = useState(() => Math.floor((Date.now() - performance.timeOrigin) / 60000));
 
   const label: Record<Kind, string> = { place: t.nxPlace, song: t.nxSong, try: t.nxTry, free: t.nxFree };
   const placeholder: Record<Kind, string> = { place: t.nxPhPlace, song: t.nxPhSong, try: t.nxPhTry, free: t.nxPhFree };
@@ -180,6 +182,8 @@ export default function SceneNext({ onReplay, onSamaMood, onDaily }: SceneNextPr
         {entries.length > 0 ? `${fmt(t.nxCount, { n: entries.length })} · ` : ''}
         {t.nxSaved}
       </p>
+
+      {stay >= 1 && <p className="stay-line">{fmt(t.nxStay, { n: stay })}</p>}
 
       <p className="next-end">{t.nxEnd}</p>
       <button className="text-btn" onClick={onReplay}>

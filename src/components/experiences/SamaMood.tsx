@@ -74,6 +74,10 @@ export default function SamaMood({ onClose, initialTrackId }: { onClose: () => v
   useEffect(() => {
     const el = audioRef.current;
     if (!el) return;
+    if (fadeRef.current !== null) {
+      cancelAnimationFrame(fadeRef.current);
+      fadeRef.current = null;
+    }
     el.volume = volume;
     el.muted = muted;
   }, [volume, muted]);
@@ -122,13 +126,31 @@ export default function SamaMood({ onClose, initialTrackId }: { onClose: () => v
     }
   };
 
+  // Tracks start and stop on a short fade instead of a hard cut.
+  const fadeRef = useRef<number | null>(null);
+  const fadeTo = (target: number, ms: number) => {
+    const el = audioRef.current;
+    if (!el) return;
+    if (fadeRef.current !== null) cancelAnimationFrame(fadeRef.current);
+    const from = el.volume;
+    const started = performance.now();
+    const step = () => {
+      const p = Math.min(1, (performance.now() - started) / ms);
+      el.volume = Math.max(0, Math.min(1, from + (target - from) * p));
+      fadeRef.current = p < 1 ? requestAnimationFrame(step) : null;
+    };
+    fadeRef.current = requestAnimationFrame(step);
+  };
+
   const playElement = async (token: number) => {
     const el = audioRef.current;
     if (!el) return;
     triggerStopAmbient();
     ensureAudioGraph();
+    el.volume = 0;
     try {
       await el.play();
+      if (playTokenRef.current === token) fadeTo(volume, 650);
     } catch (err) {
       if (playTokenRef.current !== token) return;
       if ((err as DOMException)?.name === 'AbortError') return;
@@ -178,8 +200,11 @@ export default function SamaMood({ onClose, initialTrackId }: { onClose: () => v
       setBuffering(el.readyState < 3);
       void playElement(token);
     } else {
-      playTokenRef.current += 1;
-      el.pause();
+      const token = ++playTokenRef.current;
+      fadeTo(0, 200);
+      window.setTimeout(() => {
+        if (playTokenRef.current === token) audioRef.current?.pause();
+      }, 210);
       setBuffering(false);
     }
   };
@@ -221,6 +246,33 @@ export default function SamaMood({ onClose, initialTrackId }: { onClose: () => v
     if (next > 0 && muted) setMuted(false);
     writeStore(VOL_KEY, String(next));
   };
+
+  // The song keeps its identity outside the page: lock screen, headphones, car.
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator) || !activeTrack) return;
+    const session = navigator.mediaSession;
+    session.metadata = new MediaMetadata({
+      title: isAr ? activeTrack.titleAr : activeTrack.titleEn,
+      artist: (isAr ? activeTrack.artistAr : activeTrack.artistEn) ?? 'The Red Room',
+      album: isAr ? 'الغرفة الحمراء' : 'The Red Room',
+    });
+    session.playbackState = playing ? 'playing' : 'paused';
+    const set = (action: MediaSessionAction, handler: MediaSessionActionHandler) => {
+      try {
+        session.setActionHandler(action, handler);
+      } catch {
+        // Browser does not support this action; the in-page controls still work.
+      }
+    };
+    set('play', () => {
+      if (audioRef.current?.paused) togglePlay();
+    });
+    set('pause', () => {
+      if (audioRef.current && !audioRef.current.paused) togglePlay();
+    });
+    set('nexttrack', () => stepTrack(1));
+    set('previoustrack', () => stepTrack(-1));
+  }, [activeTrack, isAr, playing]);
 
   const displayedTime = scrubTime ?? currentTime;
   const progressPct = duration > 0 ? Math.min(100, (displayedTime / duration) * 100) : 0;

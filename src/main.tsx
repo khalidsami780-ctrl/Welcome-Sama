@@ -20,6 +20,7 @@ import './styles/experiences.css';
 import './styles/chapter2.css';
 import './styles/samaMood.css';
 import './styles/intro.css';
+import './styles/polish.css';
 
 import { AppProvider } from './app/AppProvider';
 import App from './App';

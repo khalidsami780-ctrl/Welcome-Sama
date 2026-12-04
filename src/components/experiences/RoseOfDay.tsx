@@ -6,6 +6,7 @@ import { spotifyTrackUrl } from '../../data/dailySongs';
 import { Overlay } from '../Overlay';
 import { Rose } from '../Rose';
 import { CloseIcon } from '../Icons';
+import { TrackPlayer } from './TrackPlayer';
 
 interface RoseOfDayProps {
   onClose: () => void;
@@ -63,7 +64,7 @@ export default function RoseOfDay({ onClose }: RoseOfDayProps) {
               <p className="daily-kicker">{t.dlSongLabel}</p>
               <p className="daily-song-title" dir="auto">{songTitle}</p>
               <p className="daily-song-artist" dir="auto">{isAr ? song.artistAr : song.artistEn}</p>
-              <audio className="daily-song-audio" controls preload="none" src={song.audioUrl} />
+              <TrackPlayer src={song.audioUrl} label={songTitle} />
               {song.spotifyId && (
                 <a className="daily-song-link" href={spotifyTrackUrl(song.spotifyId)} target="_blank" rel="noreferrer">
                   {t.dlSongOpen}

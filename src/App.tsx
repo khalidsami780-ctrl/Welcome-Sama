@@ -1,4 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { ExperienceId, SceneId } from './types';
 import { useApp } from './app/context';
 import { useOverlays } from './app/overlayStore';
@@ -8,7 +9,7 @@ import { ChapterDots, Header } from './components/Header';
 import { AboutDialog, MenuSheet } from './components/MenuSheet';
 import { Toast } from './components/Toast';
 import SceneInvitation from './components/scenes/SceneInvitation';
-import { LAST_SCENE, chapterOf } from './story/chapters';
+import { LAST_SCENE, ROMAN, chapterOf } from './story/chapters';
 
 // Everything after the first screen is split into its own chunk and loaded on demand.
 const SceneBloom = lazy(() => import('./components/scenes/SceneBloom'));
@@ -51,10 +52,18 @@ export function App() {
   const opaque = overlays.some((o) => o.opaque);
   const locked = covered || intro;
 
+  // A chapter change cross-fades through the View Transitions API when the browser has it,
+  // so moving between chapters reads as one room dimming into the next instead of a cut.
   const go = useCallback((s: SceneId) => {
     setMenuOpen(false);
-    setScene(s);
-    stageRef.current?.scrollTo({ top: 0 });
+    const commit = () => {
+      setScene(s);
+      stageRef.current?.scrollTo({ top: 0 });
+    };
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const start = (document as Document & { startViewTransition?: (cb: () => void) => unknown }).startViewTransition;
+    if (start && !reduce) start.call(document, () => flushSync(commit));
+    else commit();
   }, []);
 
   const finishGate = useCallback(() => {
@@ -70,8 +79,37 @@ export function App() {
   const openPanel = useCallback((p: Panel) => {
     setMenuOpen(false);
     setAboutOpen(false);
+    document.getElementById('overlay-root')?.classList.remove('is-closing');
     setPanel(p);
   }, []);
+
+  // Panels leave the way they came in: a short exit, then they unmount.
+  const closingRef = useRef(false);
+  const closePanel = useCallback(() => {
+    const root = document.getElementById('overlay-root');
+    if (!root || closingRef.current) {
+      setPanel(null);
+      return;
+    }
+    closingRef.current = true;
+    root.classList.add('is-closing');
+    window.setTimeout(() => {
+      root.classList.remove('is-closing');
+      closingRef.current = false;
+      setPanel(null);
+    }, 230);
+  }, []);
+
+  // Screen readers hear the chapter they just landed in.
+  const announced = useRef(false);
+  const [live, setLive] = useState('');
+  useEffect(() => {
+    if (!announced.current) {
+      announced.current = true;
+      return;
+    }
+    setLive(`${ROMAN[scene - 1]}. ${t[`s${scene}` as 's1']}`);
+  }, [scene, t]);
 
   // Keyboard shortcuts: only while the main scene is interactive (never inside an overlay or a form control)
   useEffect(() => {
@@ -82,8 +120,8 @@ export function App() {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.isContentEditable) return;
       const next = isAr ? 'ArrowLeft' : 'ArrowRight';
       const prev = isAr ? 'ArrowRight' : 'ArrowLeft';
-      if (e.key === next) setScene((s) => (s < LAST_SCENE ? ((s + 1) as SceneId) : s));
-      else if (e.key === prev) setScene((s) => (s > 1 ? ((s - 1) as SceneId) : s));
+      if (e.key === next) go(Math.min(LAST_SCENE, scene + 1) as SceneId);
+      else if (e.key === prev) go(Math.max(1, scene - 1) as SceneId);
       else if (e.key === 'm' || e.key === 'M') toggleSound();
       else if (e.key === 'l' || e.key === 'L') setLang(isAr ? 'en' : 'ar');
       else if (e.key === 'u' || e.key === 'U') setPanel('music');
@@ -96,11 +134,14 @@ export function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [locked, isAr, setLang, toggleSound]);
+  }, [locked, isAr, setLang, toggleSound, go, scene]);
 
   return (
     <>
       <a className="skip-link" href="#main">{t.skip}</a>
+      <div className="chap-progress" aria-hidden="true">
+        <i style={{ width: `${(scene / LAST_SCENE) * 100}%` }} />
+      </div>
       <Atmosphere mood={mood} paused={opaque} boost={scene === 5 ? 1.4 : scene >= 6 ? 0.7 : 1} />
 
       {/* While any overlay is open the whole shell is inert: no focus, no taps, no scrolling, no leakage. */}
@@ -135,17 +176,18 @@ export function App() {
       {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
 
       <Suspense fallback={null}>
-        {panel === 'samaMood' && <SamaMood onClose={() => setPanel(null)} />}
-        {panel === 'daily' && <RoseOfDay onClose={() => setPanel(null)} />}
-        {panel === 'game' && <RoseGame onClose={() => setPanel(null)} />}
-        {panel === 'music' && <MusicCorner onClose={() => setPanel(null)} />}
-        {panel === 'hearts' && <HeartsExperiment onClose={() => setPanel(null)} />}
-        {panel === 'bouquet' && <BouquetStudio onClose={() => setPanel(null)} />}
-        {panel === 'petals' && <PetalJar onClose={() => setPanel(null)} />}
-        {panel === 'keepsake' && <Keepsake onClose={() => setPanel(null)} />}
+        {panel === 'samaMood' && <SamaMood onClose={closePanel} />}
+        {panel === 'daily' && <RoseOfDay onClose={closePanel} />}
+        {panel === 'game' && <RoseGame onClose={closePanel} />}
+        {panel === 'music' && <MusicCorner onClose={closePanel} />}
+        {panel === 'hearts' && <HeartsExperiment onClose={closePanel} />}
+        {panel === 'bouquet' && <BouquetStudio onClose={closePanel} />}
+        {panel === 'petals' && <PetalJar onClose={closePanel} />}
+        {panel === 'keepsake' && <Keepsake onClose={closePanel} />}
       </Suspense>
       {intro && <IntroHeart onDone={() => setIntro(false)} />}
       <Toast />
+      <p className="sr-only" aria-live="polite">{live}</p>
     </>
   );
 }

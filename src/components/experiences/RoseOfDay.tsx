@@ -2,17 +2,16 @@ import { useState } from 'react';
 import { useApp } from '../../app/context';
 import { fmt } from '../../i18n/copy';
 import { dailyGift } from '../../data/daily';
+import { spotifyEmbedUrl, spotifyTrackUrl } from '../../data/dailySongs';
 import { Overlay } from '../Overlay';
 import { Rose } from '../Rose';
-import { CloseIcon, HeadphonesIcon } from '../Icons';
+import { CloseIcon } from '../Icons';
 
 interface RoseOfDayProps {
   onClose: () => void;
-  /** Opens the listening room straight on the song of the day. */
-  onOpenMood: (trackId: string) => void;
 }
 
-export default function RoseOfDay({ onClose, onOpenMood }: RoseOfDayProps) {
+export default function RoseOfDay({ onClose }: RoseOfDayProps) {
   const { t, lang, isAr } = useApp();
   const [gift] = useState(dailyGift);
   const { rose, note, song } = gift;
@@ -22,6 +21,8 @@ export default function RoseOfDay({ onClose, onOpenMood }: RoseOfDayProps) {
     day: 'numeric',
     month: 'long',
   }).format(new Date());
+
+  const songTitle = isAr ? song.titleAr : song.titleEn;
 
   return (
     <Overlay variant="screen" label={t.xDaily} onClose={onClose} className="daily-overlay">
@@ -60,17 +61,18 @@ export default function RoseOfDay({ onClose, onOpenMood }: RoseOfDayProps) {
 
             <article className="daily-song">
               <p className="daily-kicker">{t.dlSongLabel}</p>
-              {song ? (
-                <>
-                  <p className="daily-song-title" dir="auto">{isAr ? song.titleAr : song.titleEn}</p>
-                  <button className="btn btn-sm" onClick={() => onOpenMood(song.id)}>
-                    <HeadphonesIcon size={16} />
-                    {t.dlSongPlay}
-                  </button>
-                </>
-              ) : (
-                <p className="muted">{t.dlSongNone}</p>
-              )}
+              <p className="daily-song-title" dir="auto">{songTitle}</p>
+              <p className="daily-song-artist" dir="auto">{isAr ? song.artistAr : song.artistEn}</p>
+              <iframe
+                className="daily-song-frame"
+                src={spotifyEmbedUrl(song.id)}
+                title={`${t.dlSongLabel}: ${songTitle}`}
+                loading="lazy"
+                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              />
+              <a className="daily-song-link" href={spotifyTrackUrl(song.id)} target="_blank" rel="noreferrer">
+                {t.dlSongOpen}
+              </a>
             </article>
 
             <p className="muted foot">{t.dlTomorrow}</p>

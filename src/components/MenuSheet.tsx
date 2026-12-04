@@ -1,4 +1,4 @@
-import { Fragment, useRef } from 'react';
+import { useRef } from 'react';
 import type { ReactNode } from 'react';
 import type { ExperienceId, Mood, SceneId } from '../types';
 import { DISCOVERY_IDS, useApp } from '../app/context';
@@ -23,6 +23,8 @@ interface MenuSheetProps {
 }
 
 const MOODS: Mood[] = ['velvet', 'golden', 'midnight'];
+const CHAPTER_ONE = SCENE_IDS.filter((s) => s < FIRST_CHAPTER_TWO_SCENE);
+const CHAPTER_TWO = SCENE_IDS.filter((s) => s >= FIRST_CHAPTER_TWO_SCENE);
 
 export function MenuSheet({ scene, onScene, onExperience, onAbout, onClose }: MenuSheetProps) {
   const { t, lang, setLang, mood, setMood, soundOn, toggleSound, found } = useApp();
@@ -30,14 +32,29 @@ export function MenuSheet({ scene, onScene, onExperience, onAbout, onClose }: Me
   const moodName: Record<Mood, string> = { velvet: t.moodVelvet, golden: t.moodGolden, midnight: t.moodMidnight };
 
   const extras: { id: ExperienceId; icon: ReactNode; name: string; desc: string }[] = [
-    { id: 'samaMood', icon: <HeadphonesIcon size={22} />, name: t.xSamaMood, desc: t.xSamaMoodDesc },
-    { id: 'music', icon: <MusicIcon size={22} />, name: t.xMusic, desc: t.xMusicDesc },
-    { id: 'bouquet', icon: <BouquetIcon size={22} />, name: t.xBouquet, desc: t.xBouquetDesc },
-    { id: 'petals', icon: <RoseIcon size={22} />, name: t.xPetals, desc: t.xPetalsDesc },
-    { id: 'hearts', icon: <CodeIcon size={22} />, name: t.xHearts, desc: t.xHeartsDesc },
-    { id: 'daily', icon: <SparkIcon size={22} />, name: t.xDaily, desc: t.xDailyDesc },
-    { id: 'game', icon: <DiceIcon size={22} />, name: t.xGame, desc: t.xGameDesc },
+    { id: 'samaMood', icon: <HeadphonesIcon size={20} />, name: t.xSamaMood, desc: t.xSamaMoodDesc },
+    { id: 'daily', icon: <SparkIcon size={20} />, name: t.xDaily, desc: t.xDailyDesc },
+    { id: 'game', icon: <DiceIcon size={20} />, name: t.xGame, desc: t.xGameDesc },
+    { id: 'petals', icon: <RoseIcon size={20} />, name: t.xPetals, desc: t.xPetalsDesc },
+    { id: 'bouquet', icon: <BouquetIcon size={20} />, name: t.xBouquet, desc: t.xBouquetDesc },
+    { id: 'music', icon: <MusicIcon size={20} />, name: t.xMusic, desc: t.xMusicDesc },
+    { id: 'hearts', icon: <CodeIcon size={20} />, name: t.xHearts, desc: t.xHeartsDesc },
   ];
+
+  const chapterGroup = (scenes: SceneId[], label: string) => (
+    <div className="chap-group">
+      <p className="group-label">{label}</p>
+      <div className="chapters-grid">
+        {scenes.map((s) => (
+          <button key={s} className="chap-pill" aria-current={scene === s ? 'step' : undefined} onClick={() => onScene(s)}>
+            <span className="chap-pill-no">{ROMAN[s - 1]}</span>
+            <span className="chap-pill-name">{t[`s${s}` as 's1']}</span>
+            {scene === s && <CheckIcon size={16} className="chap-pill-check" />}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 
   return (
     <Overlay variant="sheet" label={t.menu} onClose={onClose} initialFocus={closeRef}>
@@ -53,36 +70,23 @@ export function MenuSheet({ scene, onScene, onExperience, onAbout, onClose }: Me
         <div className="sheet-body">
           <section aria-labelledby="sh-ch">
             <h3 id="sh-ch" className="sheet-h">{t.chapters}</h3>
-            <ul className="rows">
-              {SCENE_IDS.map((s) => (
-                <Fragment key={s}>
-                  {(s === 1 || s === FIRST_CHAPTER_TWO_SCENE) && (
-                    <li className="row-group" role="presentation">{s === 1 ? t.chapter1 : t.chapter2}</li>
-                  )}
-                  <li>
-                    <button className="row" aria-current={scene === s ? 'step' : undefined} onClick={() => onScene(s)}>
-                      <span className="row-no">{ROMAN[s - 1]}</span>
-                      <span className="row-main">{t[`s${s}` as 's1']}</span>
-                      {scene === s && <CheckIcon size={18} className="row-check" />}
-                    </button>
-                  </li>
-                </Fragment>
-              ))}
-            </ul>
+            {chapterGroup(CHAPTER_ONE, t.chapter1)}
+            {chapterGroup(CHAPTER_TWO, t.chapter2)}
           </section>
 
           <section aria-labelledby="sh-ex">
             <h3 id="sh-ex" className="sheet-h">{t.extras}</h3>
-            <ul className="rows">
+            <div className="extras-grid">
               {extras.map((x) => (
-                <li key={x.id}>
-                  <button className="row" onClick={() => onExperience(x.id)}>
-                    <span className="row-ico">{x.icon}</span>
-                    <span className="row-main">{x.name}<small>{x.desc}</small></span>
-                  </button>
-                </li>
+                <button key={x.id} className="extra-tile" onClick={() => onExperience(x.id)}>
+                  <span className="extra-tile-ico">{x.icon}</span>
+                  <span className="extra-tile-main">
+                    <span className="extra-tile-name">{x.name}</span>
+                    <span className="extra-tile-desc">{x.desc}</span>
+                  </span>
+                </button>
               ))}
-            </ul>
+            </div>
           </section>
 
           <section aria-labelledby="sh-at">

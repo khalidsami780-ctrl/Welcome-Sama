@@ -1,8 +1,8 @@
 import type { RoseData } from '../types';
 import { ROSES } from './roses';
 import { PETAL_NOTES } from './petalNotes';
-import { SAMA_COLLECTION, isTrackPlayable } from './samaCollection';
-import type { PlayableSamaTrack } from './samaCollection';
+import { dailySong } from './dailySongs';
+import type { DailySong } from './dailySongs';
 
 /**
  * One small gift per calendar day: a rose, a note and a song.
@@ -22,13 +22,12 @@ function pick<T>(list: readonly T[], n: number, step: number, offset: number): T
 
 /** The closing petal note stays the last one in the jar, so it is not used as a daily note. */
 const DAILY_NOTES = PETAL_NOTES.slice(0, Math.max(1, PETAL_NOTES.length - 1));
-const PLAYABLE_TRACKS: PlayableSamaTrack[] = SAMA_COLLECTION.filter(isTrackPlayable);
 
 export interface DailyGift {
   day: number;
   rose: RoseData;
   note: { ar: string; en: string };
-  song: PlayableSamaTrack | null;
+  song: DailySong;
 }
 
 export function dailyGift(now: Date = new Date()): DailyGift {
@@ -37,6 +36,6 @@ export function dailyGift(now: Date = new Date()): DailyGift {
     day: n,
     rose: pick(ROSES, n, 1, 0) ?? ROSES[0],
     note: pick(DAILY_NOTES, n, 7, 3) ?? PETAL_NOTES[0],
-    song: pick(PLAYABLE_TRACKS, n, 11, 5),
+    song: dailySong(n),
   };
 }

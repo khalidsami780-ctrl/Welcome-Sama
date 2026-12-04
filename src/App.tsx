@@ -43,7 +43,6 @@ export function App() {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [gate, setGate] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
-  const [moodTrack, setMoodTrack] = useState<string | undefined>(undefined);
   const stageRef = useRef<HTMLElement>(null);
   const overlays = useOverlays();
   const covered = overlays.length > 0;
@@ -68,14 +67,7 @@ export function App() {
   const openPanel = useCallback((p: Panel) => {
     setMenuOpen(false);
     setAboutOpen(false);
-    if (p === 'samaMood') setMoodTrack(undefined);
     setPanel(p);
-  }, []);
-
-  /** Opens the listening room straight on one song (the song of the day). */
-  const openMoodTrack = useCallback((trackId: string) => {
-    setMoodTrack(trackId);
-    setPanel('samaMood');
   }, []);
 
   // Keyboard shortcuts: only while the main scene is interactive (never inside an overlay or a form control)
@@ -110,7 +102,7 @@ export function App() {
 
       {/* While any overlay is open the whole shell is inert: no focus, no taps, no scrolling, no leakage. */}
       <div className="shell" inert={covered}>
-        <Header scene={scene} onScene={go} onMenu={() => setMenuOpen(true)} onExperience={openPanel} onAbout={() => setAboutOpen(true)} />
+        <Header scene={scene} onScene={go} onMenu={() => setMenuOpen(true)} onExperience={openPanel} />
         <main id="main" ref={stageRef} className="stage" tabIndex={-1}>
           <Suspense fallback={<Loading />}>
             <div key={scene} className="scene-host">
@@ -140,8 +132,8 @@ export function App() {
       {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
 
       <Suspense fallback={null}>
-        {panel === 'samaMood' && <SamaMood initialTrackId={moodTrack} onClose={() => setPanel(null)} />}
-        {panel === 'daily' && <RoseOfDay onClose={() => setPanel(null)} onOpenMood={openMoodTrack} />}
+        {panel === 'samaMood' && <SamaMood onClose={() => setPanel(null)} />}
+        {panel === 'daily' && <RoseOfDay onClose={() => setPanel(null)} />}
         {panel === 'game' && <RoseGame onClose={() => setPanel(null)} />}
         {panel === 'music' && <MusicCorner onClose={() => setPanel(null)} />}
         {panel === 'hearts' && <HeartsExperiment onClose={() => setPanel(null)} />}

@@ -5,7 +5,6 @@ export const PETAL_NOTES: PetalNote[] = [
   { ar: 'لو اليوم تقيل عليكي، افتكري إن في ناس بتضحك لمجرد إنك ضحكتي.', en: 'If today feels heavy, remember some people smile just because you did.' },
   { ar: 'إنتي من الناس القليلة اللي وجودها بيخلّي القعدة أحلى.', en: 'You are one of the few people who make any room better just by being in it.' },
   { ar: 'نصيحة من خالد: اشربي مية، وكلّمي ناسك، وافتكري إنك جامدة.', en: 'Advice from Khaled: drink water, call your people, and remember you are awesome.' },
-  { ar: 'تنبيه رسمي: ممنوع التحوّل لسيد في أي ظرف 😂', en: 'Official notice: turning into Sayed is not allowed under any circumstances 😂' },
   { ar: 'عمرو دياب بيقول أحلى مني، فسمّعيه وانسي كلامي 🎵', en: 'Amr Diab says it better than me, so press play and forget my words 🎵' },
   { ar: 'يارب السنة دي تعوّضك عن كل حاجة اتأخرت عليكي.', en: 'May this year make up for everything that came late.' },
   { ar: 'ضحكتك دي المفروض تتسجّل ثروة قومية 😂', en: 'That laugh of yours should be registered as a national treasure 😂' },

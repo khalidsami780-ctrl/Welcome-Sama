@@ -3,6 +3,7 @@ import type { ExperienceId, SceneId } from './types';
 import { useApp } from './app/context';
 import { useOverlays } from './app/overlayStore';
 import { Atmosphere } from './components/Atmosphere';
+import IntroHeart from './components/IntroHeart';
 import { ChapterDots, Header } from './components/Header';
 import { AboutDialog, MenuSheet } from './components/MenuSheet';
 import { Toast } from './components/Toast';
@@ -43,10 +44,12 @@ export function App() {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [gate, setGate] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
+  const [intro, setIntro] = useState(true);
   const stageRef = useRef<HTMLElement>(null);
   const overlays = useOverlays();
   const covered = overlays.length > 0;
   const opaque = overlays.some((o) => o.opaque);
+  const locked = covered || intro;
 
   const go = useCallback((s: SceneId) => {
     setMenuOpen(false);
@@ -72,7 +75,7 @@ export function App() {
 
   // Keyboard shortcuts: only while the main scene is interactive (never inside an overlay or a form control)
   useEffect(() => {
-    if (covered) return;
+    if (locked) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const el = e.target as HTMLElement;
@@ -93,7 +96,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [covered, isAr, setLang, toggleSound]);
+  }, [locked, isAr, setLang, toggleSound]);
 
   return (
     <>
@@ -101,7 +104,7 @@ export function App() {
       <Atmosphere mood={mood} paused={opaque} boost={scene === 5 ? 1.4 : scene >= 6 ? 0.7 : 1} />
 
       {/* While any overlay is open the whole shell is inert: no focus, no taps, no scrolling, no leakage. */}
-      <div className="shell" inert={covered}>
+      <div className="shell" inert={locked}>
         <Header scene={scene} onScene={go} onMenu={() => setMenuOpen(true)} onExperience={openPanel} />
         <main id="main" ref={stageRef} className="stage" tabIndex={-1}>
           <Suspense fallback={<Loading />}>
@@ -141,6 +144,7 @@ export function App() {
         {panel === 'petals' && <PetalJar onClose={() => setPanel(null)} />}
         {panel === 'keepsake' && <Keepsake onClose={() => setPanel(null)} />}
       </Suspense>
+      {intro && <IntroHeart onDone={() => setIntro(false)} />}
       <Toast />
     </>
   );

@@ -3,6 +3,8 @@ import type { Language } from '../types';
 const en = {
   brand: 'THE RED ROOM',
   skip: 'Skip to content',
+  introLine: 'Welcome to your room',
+  introSkip: 'Tap anywhere to begin',
   // navigation
   menu: 'Menu',
   close: 'Close',
@@ -293,6 +295,8 @@ type Copy = { [K in keyof typeof en]: (typeof en)[K] extends string[] ? string[]
 const ar: Copy = {
   brand: 'الغرفة الحمراء',
   skip: 'روح للمحتوى',
+  introLine: 'أهلاً بيكي في أوضتك',
+  introSkip: 'دوسي في أي حتة عشان تبدئي',
   menu: 'القائمة',
   close: 'إغلاق',
   back: 'رجوع',

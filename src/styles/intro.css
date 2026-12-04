@@ -1,0 +1,203 @@
+/* The opening moment: a big heart, her name inside it, then the room.
+   Same palette and type as the rest of THE RED ROOM. It sits above the shell for
+   a few seconds, lifts on its own, and any tap or key lifts it sooner. */
+
+.intro-heart {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  background:
+    radial-gradient(circle at 50% 46%, #2a0711 0%, #160810 52%, #0b0507 100%);
+  animation: intro-heart-in 420ms var(--ease) both;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.intro-heart-veil {
+  position: absolute;
+  inset: -10%;
+  background:
+    radial-gradient(circle at 50% 46%, transparent 34%, rgb(11 5 7 / 0.55) 78%),
+    radial-gradient(circle at 18% 12%, rgb(166 22 50 / 0.16), transparent 42%),
+    radial-gradient(circle at 82% 86%, rgb(166 22 50 / 0.14), transparent 44%);
+  pointer-events: none;
+}
+
+.intro-heart-glow {
+  position: absolute;
+  width: 96vmin;
+  height: 96vmin;
+  max-width: 720px;
+  max-height: 720px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(214 40 69 / 0.42) 0%, rgb(214 40 69 / 0.12) 42%, transparent 66%);
+  filter: blur(6px);
+  animation: intro-heart-breathe 3.2s ease-in-out both;
+  pointer-events: none;
+}
+
+.intro-heart-stage {
+  position: relative;
+  width: clamp(196px, 44vmin, 312px);
+  aspect-ratio: 32 / 30;
+  display: grid;
+  place-items: center;
+  animation: intro-heart-rise 900ms var(--ease) both, intro-heart-beat 1.7s ease-in-out 900ms 1;
+}
+
+.intro-heart-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 18px 44px rgb(166 22 50 / 0.5));
+}
+
+.intro-heart-fill {
+  fill: url(#intro-heart-fill);
+  opacity: 0.97;
+}
+
+.intro-heart-edge {
+  fill: none;
+  stroke: var(--gold-hi);
+  stroke-opacity: 0.55;
+  stroke-width: 0.22;
+}
+
+.intro-heart-copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  margin-top: -6%;
+  text-align: center;
+  padding-inline: 1.2em;
+}
+
+.intro-heart-name {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(21px, 5.4vmin, 36px);
+  letter-spacing: 0.3em;
+  /* the tracking pushes the word right; pull it back so it stays centred */
+  text-indent: 0.3em;
+  color: var(--ivory);
+  text-shadow: 0 2px 18px rgb(11 5 7 / 0.6);
+  animation: intro-heart-name-in 900ms var(--ease) 260ms both;
+}
+
+.intro-heart-line {
+  font-family: var(--font-ui);
+  font-size: clamp(10px, 2.4vmin, 12.5px);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ivory-dim);
+  animation: intro-heart-name-in 900ms var(--ease) 520ms both;
+}
+
+.intro-heart.is-ar .intro-heart-line {
+  font-family: var(--font-ar);
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: clamp(12px, 2.8vmin, 15px);
+}
+
+.intro-heart-hint {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--safe-b) + 26px);
+  text-align: center;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ivory-faint);
+  animation: intro-heart-hint-in 700ms var(--ease) 1400ms both;
+}
+
+.intro-heart.is-ar .intro-heart-hint {
+  font-family: var(--font-ar);
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 12.5px;
+}
+
+.intro-heart.is-leaving {
+  animation: intro-heart-out 640ms var(--ease) forwards;
+  pointer-events: none;
+}
+
+.intro-heart.is-leaving .intro-heart-stage {
+  animation: intro-heart-lift 640ms var(--ease) forwards;
+}
+
+@keyframes intro-heart-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes intro-heart-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes intro-heart-breathe {
+  0% { opacity: 0; transform: scale(0.82); }
+  35% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0.72; transform: scale(1.06); }
+}
+
+@keyframes intro-heart-rise {
+  from { opacity: 0; transform: translateY(14px) scale(0.72); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes intro-heart-beat {
+  0% { transform: scale(1); }
+  14% { transform: scale(1.055); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.035); }
+  60% { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes intro-heart-lift {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.08); }
+}
+
+@keyframes intro-heart-name-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes intro-heart-hint-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-heart,
+  .intro-heart-stage,
+  .intro-heart-glow,
+  .intro-heart-name,
+  .intro-heart-line,
+  .intro-heart-hint {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Short phones: keep the heart comfortably inside the viewport */
+@media (max-width: 420px) and (max-height: 700px) {
+  .intro-heart-stage {
+    width: clamp(180px, 52vmin, 240px);
+  }
+}

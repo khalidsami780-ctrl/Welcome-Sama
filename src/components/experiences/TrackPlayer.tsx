@@ -43,8 +43,10 @@ export function TrackPlayer({ src, label }: TrackPlayerProps) {
       try {
         await el.play();
         setPlaying(true);
-      } catch {
-        setFailed(true);
+        setFailed(false);
+      } catch (err) {
+        // A browser refusing to start without a real tap is not a broken song.
+        if ((err as DOMException)?.name !== 'NotAllowedError') setFailed(true);
       } finally {
         setBusy(false);
       }
@@ -74,6 +76,7 @@ export function TrackPlayer({ src, label }: TrackPlayerProps) {
           setTime(0);
         }}
         onError={() => setFailed(true)}
+        onCanPlay={() => setFailed(false)}
       />
       <button
         type="button"

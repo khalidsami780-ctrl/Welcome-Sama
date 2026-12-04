@@ -1,37 +1,68 @@
 /**
- * The song of the day: official Spotify tracks by Amr Diab and Elissa.
- * Playback is Spotify's own embed, so nothing is re-hosted and no account is needed.
- * Every entry below was checked against Spotify's own track data (title + artist) before being added.
+ * The song of the day.
+ *
+ * Every track here is audio the site already hosts and plays (the same files Sama's Mood uses),
+ * so the player on this card is the room's own audio and works for a visitor with no accounts.
+ * A Spotify link is offered next to it when the track exists there; it is never the player.
  */
 export interface DailySong {
-  /** Spotify track id, from the track's own page. */
-  id: string;
   titleAr: string;
   titleEn: string;
   artistAr: string;
   artistEn: string;
+  /** Full-length audio hosted for this site. */
+  audioUrl: string;
+  /** Spotify track id, when the same song is on Spotify, for the "open in Spotify" link only. */
+  spotifyId?: string;
 }
 
-const AMR = { artistAr: 'عمرو دياب', artistEn: 'Amr Diab' } as const;
-const ELISSA = { artistAr: 'إليسا', artistEn: 'Elissa' } as const;
-
-/**
- * A hand-ordered mix of both artists, so two days in a row never land on the same artist
- * and the cycle through all of them takes twelve days.
- */
 export const DAILY_SONGS: readonly DailySong[] = [
-  { id: '7zuOKVHk51X4lGch5yxJSK', titleAr: 'فهمت عنيك', titleEn: 'We Fehemt Einak', ...AMR },
-  { id: '6ky79FQdfwsEiOVyUcPQRr', titleAr: 'كل يوم في عمري', titleEn: 'Kol Youm Fi Omry', ...ELISSA },
-  { id: '6TYFcqqQVQPb3YsgfRhvqs', titleAr: 'تملي معاك', titleEn: 'Tamally Maak', ...AMR },
-  { id: '6wE5bUgyErJTzGBqqbjdGo', titleAr: 'عايشالك', titleEn: 'Aayshalak', ...ELISSA },
-  { id: '3ZTuYuaV1fhdNnuIBuzTYy', titleAr: 'نور العين', titleEn: 'Nour El Ein', ...AMR },
-  { id: '2VHp98YYcFKrAy09IaiXN2', titleAr: 'أجمل إحساس', titleEn: 'Ajmal Ihssas', ...ELISSA },
-  { id: '4xjuBQBnXifS3554AAVtop', titleAr: 'خليك معايا', titleEn: 'Khalik Maaya', ...AMR },
-  { id: '571ElrlNtK4djFptlFgtU3', titleAr: 'بدي دوب', titleEn: 'Baddi Doub', ...ELISSA },
-  { id: '0wPBphPfMS99QsGjmbTSyL', titleAr: 'يوم ما اتقابلنا', titleEn: 'Youm Matabelna', ...AMR },
-  { id: '7tdC2FVEUdSXZdWneDJP5W', titleAr: 'أيامي بيك', titleEn: 'Ayyami Beek', ...ELISSA },
-  { id: '1CCOnf3bfkDZt8PoZb0ivo', titleAr: 'بحبه', titleEn: 'Bahebo', ...AMR },
-  { id: '1VLOZmKRWbsZ00VC6YhHxo', titleAr: 'مكتوبه ليك', titleEn: 'Maktooba Leek', ...ELISSA },
+  {
+    audioUrl: 'https://res.cloudinary.com/djdktudjh/video/upload/v1795896406/08.We_Fehemt_Einak_l3c0qq.mp3',
+    spotifyId: '7zuOKVHk51X4lGch5yxJSK',
+    titleAr: 'فهمت عنيك',
+    titleEn: 'We Fehemt Einak',
+    artistAr: 'عمرو دياب',
+    artistEn: 'Amr Diab',
+  },
+  {
+    audioUrl: 'https://res.cloudinary.com/djdktudjh/video/upload/v1795897127/Albumaty.Com.Elissa.Kol_Youm_Fi_Omry_fdl6up.mp3',
+    spotifyId: '6ky79FQdfwsEiOVyUcPQRr',
+    titleAr: 'كل يوم في عمري',
+    titleEn: 'Kol Youm Fi Omry',
+    artistAr: 'إليسا',
+    artistEn: 'Elissa',
+  },
+  {
+    audioUrl: 'https://res.cloudinary.com/djdktudjh/video/upload/v1775829905/Amr_Diab_Youm_Matabelna_wup2ik.wav',
+    spotifyId: '0wPBphPfMS99QsGjmbTSyL',
+    titleAr: 'يوم ما اتقابلنا',
+    titleEn: 'Youm Matabelna',
+    artistAr: 'عمرو دياب',
+    artistEn: 'Amr Diab',
+  },
+  {
+    audioUrl: 'https://res.cloudinary.com/djdktudjh/video/upload/v1795896183/7abbib_3nyaa_lllxlq.mp3',
+    titleAr: 'حبيب عنيا',
+    titleEn: 'Habib Enya',
+    artistAr: 'من مفضلات سما',
+    artistEn: "From Sama's favorites",
+  },
+  {
+    audioUrl: 'https://res.cloudinary.com/djdktudjh/video/upload/v1774620462/khalik-maaya_ngh3jm.m4a',
+    spotifyId: '4xjuBQBnXifS3554AAVtop',
+    titleAr: 'خليك معايا',
+    titleEn: 'Khalik Maaya',
+    artistAr: 'عمرو دياب',
+    artistEn: 'Amr Diab',
+  },
+  {
+    audioUrl: 'https://res.cloudinary.com/djdktudjh/video/upload/v1795896981/02.We_Ramany_El_Shoa_geiqq9.mp3',
+    titleAr: 'ورماني الشوق',
+    titleEn: 'We Ramany El Shoa',
+    artistAr: 'عمرو دياب',
+    artistEn: 'Amr Diab',
+  },
 ];
 
 /** Steps through the list by calendar day, so tomorrow is always a different song. */
@@ -43,8 +74,4 @@ export function dailySong(day: number): DailySong {
 
 export function spotifyTrackUrl(id: string): string {
   return `https://open.spotify.com/track/${id}`;
-}
-
-export function spotifyEmbedUrl(id: string): string {
-  return `https://open.spotify.com/embed/track/${id}?utm_source=generator&theme=0`;
 }

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useApp } from '../../app/context';
 import { fmt } from '../../i18n/copy';
 import { dailyGift } from '../../data/daily';
-import { spotifyEmbedUrl, spotifyTrackUrl } from '../../data/dailySongs';
+import { spotifyTrackUrl } from '../../data/dailySongs';
 import { Overlay } from '../Overlay';
 import { Rose } from '../Rose';
 import { CloseIcon } from '../Icons';
@@ -63,16 +63,12 @@ export default function RoseOfDay({ onClose }: RoseOfDayProps) {
               <p className="daily-kicker">{t.dlSongLabel}</p>
               <p className="daily-song-title" dir="auto">{songTitle}</p>
               <p className="daily-song-artist" dir="auto">{isAr ? song.artistAr : song.artistEn}</p>
-              <iframe
-                className="daily-song-frame"
-                src={spotifyEmbedUrl(song.id)}
-                title={`${t.dlSongLabel}: ${songTitle}`}
-                loading="lazy"
-                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-              />
-              <a className="daily-song-link" href={spotifyTrackUrl(song.id)} target="_blank" rel="noreferrer">
-                {t.dlSongOpen}
-              </a>
+              <audio className="daily-song-audio" controls preload="none" src={song.audioUrl} />
+              {song.spotifyId && (
+                <a className="daily-song-link" href={spotifyTrackUrl(song.spotifyId)} target="_blank" rel="noreferrer">
+                  {t.dlSongOpen}
+                </a>
+              )}
             </article>
 
             <p className="muted foot">{t.dlTomorrow}</p>

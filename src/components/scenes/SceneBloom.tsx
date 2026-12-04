@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useApp } from '../../app/context';
 import { soundscape } from '../../utils/audio';
+import { bloomAudio } from '../../utils/bloomAudio';
 import { useAnimationLoop } from '../../hooks/useAnimationLoop';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { Rose } from '../Rose';
@@ -133,12 +134,27 @@ export default function SceneBloom({ onNext }: { onNext: () => void }) {
 
   useAnimationLoop(loop, true);
 
-  const hold = (on: boolean) => {
-    sim.current.holding = on;
-    if (on) sim.current.auto = false;
+  // The first touch starts the song the rose opens inside, and every touch
+  // answers with its own short sound. Nothing plays before she touches.
+  const touch = () => {
+    if (reduced) return;
+    bloomAudio.start();
+    bloomAudio.tap();
   };
 
+  const hold = (on: boolean) => {
+    sim.current.holding = on;
+    if (on) {
+      sim.current.auto = false;
+      touch();
+    }
+  };
+
+  // Leaving the chapter quiets the music it started.
+  useEffect(() => () => bloomAudio.stop(), []);
+
   const onSlider = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!reduced) bloomAudio.start();
     const v = Number(e.target.value) / 100;
     sim.current.target = v;
     sim.current.auto = false;
@@ -200,6 +216,7 @@ export default function SceneBloom({ onNext }: { onNext: () => void }) {
           onClick={() => {
             sim.current.auto = true;
             sim.current.holding = false;
+            if (!reduced) bloomAudio.start();
           }}
         >
           {t.bloomAuto}

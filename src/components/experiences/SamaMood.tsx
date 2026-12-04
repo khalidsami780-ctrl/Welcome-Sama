@@ -36,7 +36,7 @@ function formatClock(seconds: number): string {
   return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
 }
 
-export default function SamaMood({ onClose }: { onClose: () => void }) {
+export default function SamaMood({ onClose, initialTrackId }: { onClose: () => void; initialTrackId?: string }) {
   const { t, isAr } = useApp();
   const closeRef = useRef<HTMLButtonElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -45,7 +45,11 @@ export default function SamaMood({ onClose }: { onClose: () => void }) {
   const audioCtxRef = useRef<AudioContext | null>(null);
   const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
 
-  const [activeId, setActiveId] = useState<string>(() => PLAYABLE_TRACKS[0]?.id ?? '');
+  // A caller (the song of the day) can ask for one specific track to be selected first.
+  const [startTrack] = useState<PlayableSamaTrack | undefined>(
+    () => (initialTrackId ? PLAYABLE_TRACKS.find((item) => item.id === initialTrackId) : undefined) ?? PLAYABLE_TRACKS[0],
+  );
+  const [activeId, setActiveId] = useState<string>(() => startTrack?.id ?? '');
   const [playing, setPlaying] = useState(false);
   const [buffering, setBuffering] = useState(false);
   const [trackError, setTrackError] = useState(false);
@@ -77,9 +81,8 @@ export default function SamaMood({ onClose }: { onClose: () => void }) {
   // Initialize initial track metadata without autoplaying, and clean up audio on unmount
   useEffect(() => {
     const el = audioRef.current;
-    const first = PLAYABLE_TRACKS[0];
-    if (el && first) {
-      el.src = first.audioUrl;
+    if (el && startTrack) {
+      el.src = startTrack.audioUrl;
       el.load();
     }
     return () => {
@@ -91,7 +94,7 @@ export default function SamaMood({ onClose }: { onClose: () => void }) {
         void audioCtxRef.current.close().catch(() => undefined);
       }
     };
-  }, []);
+  }, [startTrack]);
 
   const ensureAudioGraph = () => {
     const el = audioRef.current;

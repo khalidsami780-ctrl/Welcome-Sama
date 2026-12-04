@@ -30,7 +30,7 @@ Node 20.19+ or 22.12+ (required by Vite 8). Deploy: Vercel auto-detects Vite, ou
 
 Chapter One is the original gift from 4/11, preserved. A curtain gate opens onto Chapter Two (17/11).
 
-Extras (menu / header / keys `S` `U` `B` `P` `H`):
+Extras (menu / header / keys `S` `U` `B` `P` `H` `D` `G`):
 
 - **Sama’s Mood** (`src/components/experiences/SamaMood.tsx` + `src/data/samaCollection.ts`): an independent late-night listening space with two distinct collections (songs Sama personally shared + songs Khaled selected for her), full HTML5 audio player (`mp3`, `wav`, `m4a` via Cloudinary), seek & volume controls, and a subtle Web Audio radial cadence visualizer.
 - **Music Corner** (`src/components/experiences/MusicCorner.tsx`): the original Chapter One Spotify playlist integration (lazy, never autoplays, unmounted on close, graceful fallback).
@@ -38,6 +38,8 @@ Extras (menu / header / keys `S` `U` `B` `P` `H`):
 - **Petal Jar**: little notes from Khaled + device-local wishes.
 - **Code Experiment**: nested particle hearts with a mathematically seamless endless zoom; start, pause, resume, restart, speed, glow.
 - **Atmosphere**: Velvet / Golden hour / Midnight, changes lighting and particle behaviour.
+- **Rose of the Day** (`src/components/experiences/RoseOfDay.tsx` + `src/data/daily.ts`): a rose, a note and a song chosen from the room's own data for the current calendar date, so it stays the same all day and changes tomorrow. Reachable from the menu, from Chapter VII, and with `D`.
+- **The Rose Game** (`src/components/experiences/RoseGame.tsx`): a six-pair memory game built from the garden's roses, with moves and a best score kept on the device. `G`.
 - **Six hidden discoveries** (stored in `localStorage`, counter in the menu).
 
 ## Architecture notes

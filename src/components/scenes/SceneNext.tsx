@@ -6,7 +6,9 @@ import { fmt } from '../../i18n/copy';
 import { STORY } from '../../story/story.config';
 import { downloadCanvas, loadPostcardFonts } from '../../graphics/postcard';
 import { drawPagesPoster } from '../../graphics/poster';
-import { CloseIcon, DownloadIcon, ExternalIcon, HeadphonesIcon, PlusIcon, RestartIcon } from '../Icons';
+import { dailyGift } from '../../data/daily';
+import { Rose } from '../Rose';
+import { ArrowIcon, CloseIcon, DownloadIcon, ExternalIcon, HeadphonesIcon, PlusIcon, RestartIcon } from '../Icons';
 
 type Kind = 'place' | 'song' | 'try' | 'free';
 interface Entry {
@@ -31,8 +33,15 @@ function load(): Entry[] {
   }
 }
 
-export default function SceneNext({ onReplay, onSamaMood }: { onReplay: () => void; onSamaMood: () => void }) {
-  const { t } = useApp();
+interface SceneNextProps {
+  onReplay: () => void;
+  onSamaMood: () => void;
+  onDaily: () => void;
+}
+
+export default function SceneNext({ onReplay, onSamaMood, onDaily }: SceneNextProps) {
+  const { t, isAr } = useApp();
+  const [daily] = useState(dailyGift);
   const [entries, setEntries] = useState<Entry[]>(load);
   const [kind, setKind] = useState<Kind>('place');
   const [text, setText] = useState('');
@@ -144,6 +153,18 @@ export default function SceneNext({ onReplay, onSamaMood }: { onReplay: () => vo
           ))}
         </ul>
       )}
+
+      <button className="daily-strip" onClick={onDaily}>
+        <span className="daily-strip-rose" aria-hidden="true">
+          <Rose tint={daily.rose.tint} size="100%" bloom={1} sepals={false} />
+        </span>
+        <span className="daily-strip-main">
+          <span className="daily-strip-kicker">{t.xDaily}</span>
+          <span className="daily-strip-name" dir="auto">{isAr ? daily.rose.nameAr : daily.rose.nameEn}</span>
+          <span className="daily-strip-note" dir="auto">{isAr ? daily.note.ar : daily.note.en}</span>
+        </span>
+        <ArrowIcon size={18} />
+      </button>
 
       <div className="row-actions">
         <button className="btn" onClick={poster} disabled={entries.length === 0 || busy}>

@@ -10,7 +10,7 @@ import { triggerBreeze } from '../app/bus';
 import { soundscape } from '../utils/audio';
 import { Overlay } from './Overlay';
 import {
-  BouquetIcon, BreezeIcon, RoseIcon, CheckIcon, CloseIcon, CodeIcon, GlobeIcon, HeadphonesIcon, InfoIcon, MusicIcon, MuteIcon, SoundIcon,
+  BouquetIcon, BreezeIcon, RoseIcon, CheckIcon, CloseIcon, CodeIcon, DiceIcon, GlobeIcon, HeadphonesIcon, InfoIcon, MusicIcon, MuteIcon, SoundIcon, SparkIcon,
 } from './Icons';
 import { BrandMark } from './Header';
 
@@ -35,6 +35,8 @@ export function MenuSheet({ scene, onScene, onExperience, onAbout, onClose }: Me
     { id: 'bouquet', icon: <BouquetIcon size={22} />, name: t.xBouquet, desc: t.xBouquetDesc },
     { id: 'petals', icon: <RoseIcon size={22} />, name: t.xPetals, desc: t.xPetalsDesc },
     { id: 'hearts', icon: <CodeIcon size={22} />, name: t.xHearts, desc: t.xHeartsDesc },
+    { id: 'daily', icon: <SparkIcon size={22} />, name: t.xDaily, desc: t.xDailyDesc },
+    { id: 'game', icon: <DiceIcon size={22} />, name: t.xGame, desc: t.xGameDesc },
   ];
 
   return (

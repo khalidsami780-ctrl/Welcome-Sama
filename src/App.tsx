@@ -23,6 +23,8 @@ const HeartsExperiment = lazy(() => import('./components/experiences/HeartsExper
 const BouquetStudio = lazy(() => import('./components/experiences/BouquetStudio'));
 const PetalJar = lazy(() => import('./components/experiences/PetalJar'));
 const Keepsake = lazy(() => import('./components/experiences/Keepsake'));
+const RoseOfDay = lazy(() => import('./components/experiences/RoseOfDay'));
+const RoseGame = lazy(() => import('./components/experiences/RoseGame'));
 
 type Panel = ExperienceId | 'keepsake' | null;
 
@@ -41,6 +43,7 @@ export function App() {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [gate, setGate] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
+  const [moodTrack, setMoodTrack] = useState<string | undefined>(undefined);
   const stageRef = useRef<HTMLElement>(null);
   const overlays = useOverlays();
   const covered = overlays.length > 0;
@@ -65,7 +68,14 @@ export function App() {
   const openPanel = useCallback((p: Panel) => {
     setMenuOpen(false);
     setAboutOpen(false);
+    if (p === 'samaMood') setMoodTrack(undefined);
     setPanel(p);
+  }, []);
+
+  /** Opens the listening room straight on one song (the song of the day). */
+  const openMoodTrack = useCallback((trackId: string) => {
+    setMoodTrack(trackId);
+    setPanel('samaMood');
   }, []);
 
   // Keyboard shortcuts: only while the main scene is interactive (never inside an overlay or a form control)
@@ -86,6 +96,8 @@ export function App() {
       else if (e.key === 'h' || e.key === 'H') setPanel('hearts');
       else if (e.key === 'b' || e.key === 'B') setPanel('bouquet');
       else if (e.key === 'p' || e.key === 'P') setPanel('petals');
+      else if (e.key === 'd' || e.key === 'D') setPanel('daily');
+      else if (e.key === 'g' || e.key === 'G') setPanel('game');
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -108,7 +120,9 @@ export function App() {
               {scene === 4 && <SceneLetter onNext={() => go(5)} onMusic={() => openPanel('music')} />}
               {scene === 5 && <SceneFinale onKeepsake={() => openPanel('keepsake')} onBouquet={() => openPanel('bouquet')} onReplay={() => go(1)} onNext={() => setGate(true)} />}
               {scene === 6 && <SceneDate onNext={() => go(7)} />}
-              {scene === 7 && <SceneNext onReplay={() => go(1)} onSamaMood={() => openPanel('samaMood')} />}
+              {scene === 7 && (
+                <SceneNext onReplay={() => go(1)} onSamaMood={() => openPanel('samaMood')} onDaily={() => openPanel('daily')} />
+              )}
             </div>
           </Suspense>
         </main>
@@ -126,7 +140,9 @@ export function App() {
       {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
 
       <Suspense fallback={null}>
-        {panel === 'samaMood' && <SamaMood onClose={() => setPanel(null)} />}
+        {panel === 'samaMood' && <SamaMood initialTrackId={moodTrack} onClose={() => setPanel(null)} />}
+        {panel === 'daily' && <RoseOfDay onClose={() => setPanel(null)} onOpenMood={openMoodTrack} />}
+        {panel === 'game' && <RoseGame onClose={() => setPanel(null)} />}
         {panel === 'music' && <MusicCorner onClose={() => setPanel(null)} />}
         {panel === 'hearts' && <HeartsExperiment onClose={() => setPanel(null)} />}
         {panel === 'bouquet' && <BouquetStudio onClose={() => setPanel(null)} />}

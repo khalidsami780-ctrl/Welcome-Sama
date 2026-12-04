@@ -165,15 +165,6 @@
 .paper::before { content: ''; position: absolute; inset: 8px; border: 1px solid rgb(138 106 56 / 0.28); border-radius: 3px; pointer-events: none; }
 .paper-hello { font-family: var(--font-title); font-size: 2.1rem; font-weight: 600; color: #8c1730; line-height: 1.3; }
 [lang='ar'] .paper-hello { font-size: 2.4rem; font-weight: 700; }
-.joke { padding: 14px 16px; border-radius: 12px; background: rgb(164 22 50 / 0.07); box-shadow: inset 0 0 0 1px rgb(164 22 50 / 0.22); }
-.joke-tail { margin-top: 4px; font-weight: 600; color: #8c1730; }
-.sayed {
-  display: inline; padding: 0 4px; margin-inline: 2px; min-height: 0; font: inherit; font-weight: 700; color: #8c1730;
-  border-bottom: 2px dotted #8c1730; transition: color var(--dur-2); position: relative;
-}
-.sayed:hover { color: #c8223f; }
-.sayed.fixed { border-bottom-style: solid; color: #1d6a3a; animation: fix 0.7s var(--ease); }
-@keyframes fix { 0% { transform: rotate(-6deg) scale(1.3); } 40% { transform: rotate(5deg) scale(1.2); } 100% { transform: none; } }
 .paper-sign { align-self: flex-end; font-family: var(--font-title); font-size: 1.6rem; color: #8c1730; font-weight: 600; }
 [lang='ar'] .paper-sign { font-size: 1.5rem; }
 

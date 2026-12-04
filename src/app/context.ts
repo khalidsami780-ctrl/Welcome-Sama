@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 import type { DiscoveryId, Language, Mood } from '../types';
 import { getCopy } from '../i18n/copy';
 
-export const DISCOVERY_IDS: DiscoveryId[] = ['dew', 'ladybug', 'seventh', 'sayed', 'knock', 'vinyl'];
+export const DISCOVERY_IDS: DiscoveryId[] = ['dew', 'ladybug', 'seventh', 'knock', 'vinyl'];
 
 export interface AppState {
   lang: Language;

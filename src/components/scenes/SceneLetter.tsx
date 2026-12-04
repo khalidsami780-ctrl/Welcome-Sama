@@ -2,15 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useApp } from '../../app/context';
 import { soundscape } from '../../utils/audio';
+import { LETTERS, pickLetterIndex } from '../../data/letters';
 import { Rose } from '../Rose';
 import { ArrowIcon, MusicIcon } from '../Icons';
 
 type State = 'sealed' | 'opening' | 'open';
 
 export default function SceneLetter({ onNext, onMusic }: { onNext: () => void; onMusic: () => void }) {
-  const { t, discover } = useApp();
+  const { t, isAr } = useApp();
   const [state, setState] = useState<State>('sealed');
-  const [sayed, setSayed] = useState(false);
+  const [letterIndex, setLetterIndex] = useState(-1);
   const timer = useRef<number>(0);
   const sealRef = useRef<HTMLButtonElement>(null);
   const letterRef = useRef<HTMLElement>(null);
@@ -23,14 +24,12 @@ export default function SceneLetter({ onNext, onMusic }: { onNext: () => void; o
   const openLetter = () => {
     if (state !== 'sealed') return;
     soundscape.playBloomChime();
+    setLetterIndex(pickLetterIndex());
     setState('opening');
     timer.current = window.setTimeout(() => setState('open'), 1700);
   };
 
-  const fixSayed = () => {
-    setSayed(true);
-    discover('sayed');
-  };
+  const lines = letterIndex >= 0 ? (isAr ? LETTERS[letterIndex].ar : LETTERS[letterIndex].en) : [];
 
   return (
     <section className="scene letter" aria-labelledby="letter-title">
@@ -57,26 +56,17 @@ export default function SceneLetter({ onNext, onMusic }: { onNext: () => void; o
         <>
           <article ref={letterRef} className="paper" tabIndex={-1} aria-label={t.letterTitle}>
             <p className="paper-hello reveal" style={{ '--i': 0 } as CSSProperties}>{t.dear}</p>
-            <p className="reveal" style={{ '--i': 1 } as CSSProperties}>{t.p1}</p>
-            <p className="reveal" style={{ '--i': 2 } as CSSProperties}>{t.p2}</p>
-            <div className="joke reveal" style={{ '--i': 3 } as CSSProperties}>
-              <p>
-                {t.jokeA}
-                <button className={`sayed ${sayed ? 'fixed' : ''}`} onClick={fixSayed} aria-pressed={sayed}>
-                  {sayed ? t.jokeFixed : t.jokeWord}
-                </button>
-                {t.jokeB}
-              </p>
-              <p className="joke-tail">{t.jokeTail}</p>
-            </div>
-            <p className="paper-sign reveal" style={{ '--i': 4 } as CSSProperties}>{t.sign}</p>
+            {lines.map((line, i) => (
+              <p key={i} className="reveal" style={{ '--i': i + 1 } as CSSProperties}>{line}</p>
+            ))}
+            <p className="paper-sign reveal" style={{ '--i': lines.length + 1 } as CSSProperties}>{t.sign}</p>
           </article>
-          <p className="muted foot paper-note reveal" style={{ '--i': 5 } as CSSProperties}>{t.letterNote}</p>
+          <p className="muted foot paper-note reveal" style={{ '--i': lines.length + 2 } as CSSProperties}>{t.letterNote}</p>
         </>
       )}
 
       {state === 'open' && (
-        <div className="row-actions reveal" style={{ '--i': 5 } as CSSProperties}>
+        <div className="row-actions reveal" style={{ '--i': lines.length + 2 } as CSSProperties}>
           <button className="btn btn-ghost" onClick={onMusic}><MusicIcon size={18} />{t.letterMusic}</button>
           <button className="btn" onClick={onNext}>{t.letterNext}<ArrowIcon size={16} className="i-flip" /></button>
         </div>
